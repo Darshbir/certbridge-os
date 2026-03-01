@@ -1,0 +1,181 @@
+@import "tailwindcss";
+
+/*
+ * ──────────────────────────────────────────────
+ *  Tailwind v4 theme — design tokens
+ * ──────────────────────────────────────────────
+ */
+@theme inline {
+  /* Fonts — consumed via var(--font-*) set on <body> by next/font */
+  --font-display: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, monospace;
+
+  /* Dark palette (scaffold defaults) */
+  --color-bg: var(--theme-bg);
+  --color-surface: var(--theme-surface);
+  --color-card: var(--theme-card);
+  --color-primary: var(--theme-primary);
+  --color-primary-hover: var(--theme-primary-hover);
+  --color-secondary: var(--theme-secondary);
+  --color-glow: var(--theme-glow);
+  --color-glow-soft: var(--theme-glow-soft);
+  --color-text: var(--theme-text);
+  --color-muted: var(--theme-muted);
+  --color-border: var(--theme-border);
+  --color-danger: var(--theme-danger);
+  --color-glass: var(--theme-glass);
+  --color-glass-border: var(--theme-glass-border);
+  --color-amber: var(--theme-amber);
+  --color-purple: var(--theme-purple);
+
+  /* Keyframes */
+  --animate-float: float 4s ease-in-out infinite;
+  --animate-float-slow: float-slow 6s ease-in-out infinite;
+  --animate-orb-pulse: orb-pulse 7s ease-in-out infinite;
+  --animate-scan-y: scan-y 5s linear infinite;
+  --animate-slide-x: slide-x 0.9s cubic-bezier(0.4, 0, 0.2, 1) both;
+  --animate-fade-up: fade-up 0.4s ease forwards;
+  --animate-fade-in: fade-in 0.3s ease forwards;
+  --animate-pulse-dot: pulse-dot 1.6s ease-in-out infinite;
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  @keyframes float-slow {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-14px) scale(1.02); }
+  }
+  @keyframes orb-pulse {
+    0%, 100% { transform: scale(1); opacity: 0.75; }
+    50% { transform: scale(1.06); opacity: 1; }
+  }
+  @keyframes scan-y {
+    0% { top: -4px; }
+    100% { top: 100%; }
+  }
+  @keyframes slide-x {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.35; transform: scale(0.75); }
+  }
+}
+
+/*
+ * ──────────────────────────────────────────────
+ *  Theme variables — dark (default)
+ * ──────────────────────────────────────────────
+ */
+[data-theme="dark"],
+:root {
+  --theme-bg: #0b1f20;
+  --theme-surface: #0f3d3e;
+  --theme-card: #162e30;
+  --theme-primary: #1b998b;
+  --theme-primary-hover: #136f63;
+  --theme-secondary: #3aa6b9;
+  --theme-glow: #5cd2e6;
+  --theme-glow-soft: rgba(92, 210, 230, 0.18);
+  --theme-text: #e6f6f5;
+  --theme-muted: #9fd8d5;
+  --theme-border: #2a4f50;
+  --theme-danger: #e63946;
+  --theme-glass: rgba(22, 46, 48, 0.55);
+  --theme-glass-border: rgba(92, 210, 230, 0.14);
+  --theme-amber: #f4a261;
+  --theme-purple: #c084fc;
+
+  color-scheme: dark;
+}
+
+/*
+ * ──────────────────────────────────────────────
+ *  Theme variables — light
+ * ──────────────────────────────────────────────
+ */
+[data-theme="light"] {
+  --theme-bg: #f8fafb;
+  --theme-surface: #ffffff;
+  --theme-card: #f1f5f9;
+  --theme-primary: #0d8a7c;
+  --theme-primary-hover: #0a6e63;
+  --theme-secondary: #2e8fa0;
+  --theme-glow: #0e9bb5;
+  --theme-glow-soft: rgba(14, 155, 181, 0.12);
+  --theme-text: #1a2b3c;
+  --theme-muted: #5b7a78;
+  --theme-border: #d1dfe0;
+  --theme-danger: #dc2626;
+  --theme-glass: rgba(255, 255, 255, 0.7);
+  --theme-glass-border: rgba(14, 155, 181, 0.15);
+  --theme-amber: #d97706;
+  --theme-purple: #9333ea;
+
+  color-scheme: light;
+}
+
+/*
+ * ──────────────────────────────────────────────
+ *  Base styles
+ * ──────────────────────────────────────────────
+ */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--theme-bg);
+  color: var(--theme-text);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/*
+ * ──────────────────────────────────────────────
+ *  Light-mode overrides for hardcoded shadows
+ * ──────────────────────────────────────────────
+ */
+[data-theme="light"] .glass-card {
+  --gc-shadow: 0 2px 12px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04);
+  --gc-shadow-hover: 0 6px 20px rgba(0,0,0,0.08), 0 0 12px rgba(14,155,181,0.08);
+}
+[data-theme="dark"] .glass-card,
+:root .glass-card {
+  --gc-shadow: 0 8px 36px rgba(0,0,0,0.45), inset 0 1px 0 rgba(230,246,245,0.06), inset 0 -1px 0 rgba(0,0,0,0.18);
+  --gc-shadow-hover: 0 12px 44px rgba(0,0,0,0.5), 0 0 22px rgba(27,153,139,0.12), inset 0 1px 0 rgba(230,246,245,0.08);
+}
+
+/* Tone down Hero orb + scan line in light mode */
+[data-theme="light"] .hero-orb { opacity: 0.25; }
+[data-theme="light"] .hero-scan { opacity: 0; }
+[data-theme="light"] .hero-particles { opacity: 0.5; }
+
+/* ProgressBar glow — softer in light mode */
+[data-theme="light"] .progress-fill {
+  box-shadow: 0 0 4px rgba(14, 155, 181, 0.25);
+}
+
+/*
+ * Reduced motion — kill decorative animations for a11y
+ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
