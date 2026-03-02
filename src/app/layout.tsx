@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Montserrat, DM_Sans, IBM_Plex_Mono } from "next/font/google";
 import { ThemeProvider } from "next-themes";
+import { GlassCursor } from "@/components/ui/GlassCursor";
 import "./globals.css";
 
 const montserrat = Montserrat({
@@ -52,6 +53,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
+          <GlassCursor />
           {children}
         </ThemeProvider>
       </body>

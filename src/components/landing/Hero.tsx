@@ -216,9 +216,11 @@ export function Hero() {
 
           {/* CTAs */}
           <motion.div variants={fadeUp} className="flex flex-wrap gap-3">
-            <Button size="md">Start Your Journey ›</Button>
-            <Button variant="ghost" size="md">
-              View Dashboard
+            <Button size="md" asChild>
+              <a href="/assessment">Start Your Journey ›</a>
+            </Button>
+            <Button variant="ghost" size="md" asChild>
+              <a href="/dashboard">View Dashboard</a>
             </Button>
           </motion.div>
         </motion.div>

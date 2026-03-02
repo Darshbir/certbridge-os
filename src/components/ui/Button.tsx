@@ -2,6 +2,7 @@
 
 import { forwardRef, type ButtonHTMLAttributes } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
+import { Slot } from "@radix-ui/react-slot";
 import { cn } from "@/lib/cn";
 
 const buttonVariants = cva(
@@ -48,7 +49,9 @@ const buttonVariants = cva(
 
 export interface ButtonProps
   extends ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {}
+    VariantProps<typeof buttonVariants> {
+  asChild?: boolean;
+}
 
 /**
  * Design-system button. Three variants:
@@ -57,12 +60,42 @@ export interface ButtonProps
  * - `danger` — red, for destructive actions
  */
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, children, ...props }, ref) => {
+  ({ className, variant, size, asChild = false, children, ...props }, ref) => {
     const isPrimary = variant === "primary" || variant === undefined;
     const isGhost = variant === "ghost";
+    const Comp = asChild ? Slot : "button";
+
+    if (asChild) {
+      return (
+        <Comp
+          ref={ref}
+          className={cn(buttonVariants({ variant, size }), className)}
+          style={{
+            ...(isPrimary
+              ? {
+                  background:
+                    "linear-gradient(135deg, var(--theme-primary), var(--theme-primary-hover))",
+                  clipPath:
+                    "polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%)",
+                }
+              : {}),
+            ...(isGhost
+              ? {
+                  background: "var(--theme-glass)",
+                  clipPath:
+                    "polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%)",
+                }
+              : {}),
+          }}
+          {...props as any}
+        >
+          {children}
+        </Comp>
+      );
+    }
 
     return (
-      <button
+      <Comp
         ref={ref}
         className={cn(buttonVariants({ variant, size }), className)}
         style={{
@@ -82,7 +115,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
               }
             : {}),
         }}
-        {...props}
+        {...props as any}
       >
         {/* Light sweep on hover */}
         <span
@@ -90,7 +123,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/[0.07] to-transparent opacity-0 transition-opacity duration-200 hover:opacity-100 group-hover:opacity-100"
         />
         {children}
-      </button>
+      </Comp>
     );
   },
 );
