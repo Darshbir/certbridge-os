@@ -8,9 +8,14 @@
     "start": "next start",
     "lint": "eslint",
     "type-check": "tsc --noEmit",
-    "format": "prettier --write \"src/**/*.{ts,tsx,css,json}\""
+    "format": "prettier --write \"src/**/*.{ts,tsx,css,json}\"",
+    "init-agents": "node scripts/init-agents.js"
   },
   "dependencies": {
+    "@azure/ai-projects": "^1.0.0",
+    "@azure/identity": "^4.0.0",
+    "@modelcontextprotocol/sdk": "^1.0.4",
+    "@radix-ui/react-slot": "^1.2.4",
     "@tsparticles/engine": "^3.9.1",
     "@tsparticles/react": "^3.0.0",
     "@tsparticles/slim": "^3.9.1",

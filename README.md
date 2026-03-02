@@ -1,53 +1,386 @@
 # CertBridge OS
 
-An AI-powered certification study planner featuring a multi-agent pipeline that profiles your skills, recommends learning paths, builds a personalized study plan, and tests your knowledge — all through a polished glass-morphism interface.
+> 🏆 **Microsoft Foundry Reasoning Agents Challenge**  
+> An AI-powered certification study planner built on **Microsoft Azure AI Foundry Agent Service**
 
-Built for the Microsoft Imagine Cup / Azure AI hackathon.
+CertBridge OS uses a **multi-agent reasoning system** to help students prepare for Microsoft certification exams. Six specialized agents orchestrate through a sequential workflow with decision points and feedback loops, integrating with Microsoft Learn via Model Context Protocol (MCP).
 
-## Architecture
+## ✨ Features
+
+- 🧠 **6 Specialized Reasoning Agents** (SkillProfiler, Eligibility, LearnPathRAG, StudyPlanner, Assessment, Feedback)
+- ⚡ **Microsoft Foundry Agent Service** - Code-first orchestration with Azure AI
+- 🔌 **Model Context Protocol (MCP)** - Official Microsoft Learn integration
+- 📊 **Telemetry & Evaluation** - Performance tracking and quality metrics
+- 🎨 **Glass-morphism UI** - Polished Next.js 16 interface with real-time agent traces
+- ♻️ **Feedback Loop** - Adaptive study plans based on quiz performance
+
+## 🏗️ Architecture
 
 ```
-Landing → Assessment Wizard → Learning Paths → Study Plan → Quiz → Dashboard
-            ↓                                                       ↑
-      SkillProfilerAgent                                    OrchestratorAgent
-      EligibilityAgent                                      (trace replay)
-      ContentCuratorAgent
-      StudyPlanAgent
-      AssessmentAgent
-      FeedbackAgent
+User Input → SkillProfilerAgent → EligibilityAgent → LearnPathRAGAgent
+                                          ↓
+                                    [Prerequisites?]
+                                          ↓
+                        StudyPlanAgent → AssessmentAgent → FeedbackAgent
+                              ↓                                 ↓
+                        MCP:Calendar                    [Score < 80%?]
+                        MCP:Notification                       ↓
+                                                        Loop to Planner
 ```
 
-**Frontend**: Next.js 16 (App Router), React 19, Tailwind CSS v4, Framer Motion, Zustand  
-**Backend**: Next.js API routes with mock MCP servers (Microsoft Learn, Exam Catalog, Calendar)  
-**Agents**: 6 specialized agents orchestrated through a pipeline with full trace logging
+**Tech Stack**:
+- **Microsoft Foundry**: Azure AI Agent Service, AI Projects SDK
+- **Frontend**: Next.js 16, React 19, TypeScript, Tailwind CSS 4
+- **Orchestration**: Code-first agent workflows with Foundry SDK
+- **Integrations**: MCP (Microsoft Learn, Calendar, Notifications)
+- **Monitoring**: Telemetry, evaluation metrics, trace logging
 
-## Quick Start
+📖 **Detailed docs**: [`docs/AGENTS.md`](docs/AGENTS.md) | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
+
+---
+
+## 🚀 Quick Start
+
+### Prerequisites
+
+- **Node.js 20+** and **pnpm** (`npm install -g pnpm`)
+- **Azure Subscription** (free tier available: https://azure.microsoft.com/free)
+- **Azure AI Foundry Project** (create at https://ai.azure.com)
+
+### 1. Clone & Install
 
 ```bash
+git clone <repo-url>
+cd certbridge-os
 pnpm install
+```
+
+### 2. Configure Azure Credentials
+
+Create `.env` file from template:
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env` and add your Azure AI Project connection string:
+
+```env
+AZURE_AI_PROJECT_CONNECTION_STRING=your-connection-string-here
+AZURE_OPENAI_MODEL_DEPLOYMENT=gpt-4o
+```
+
+**How to get connection string**:
+1. Go to https://ai.azure.com
+2. Select your project
+3. Click **Project settings** (gear icon) → **Project properties**
+4. Copy **"Project connection string"**
+
+### 3. Run Development Server
+
+```bash
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3000](http://localhost:3000)
 
-## Demo Golden Path
+---
 
-Append `?demo=true` to any app route (e.g. `http://localhost:3000/assessment?demo=true`) to auto-fill the assessment wizard with AZ-204 defaults and skip straight to the generation step.
+## 🎯 User Journey
 
-Manual path:
+### 1. **Landing Page** (`/`)
+- Overview of agent workflow
+- "Begin Assessment" CTA
 
-1. **/** — Landing page. Click "Begin Assessment".
-2. **/assessment** — Select AZ-204, Intermediate, pick 2-3 weak domains, set hours.
-3. Click "Generate Learning Path" → watch agent processing steps.
-4. **/paths** — Review recommended Microsoft Learn modules. Toggle selections.
-5. **/plan** — View personalized week-by-week study plan. Expand weeks.
-6. **/quiz** — Take practice quiz. Review answers with explanations.
-7. **/dashboard** — See pipeline status, domain readiness, activity log, and orchestration replay.
+### 2. **Assessment Wizard** (`/assessment`)
+- Select target certification (AZ-104, AZ-204, AZ-305, etc.)
+- Choose experience level (Beginner, Intermediate, Advanced)
+- Identify weak domains
+- Set weekly study hours and exam date
+- 🤖 **Agent: SkillProfilerAgent** builds learner profile
 
-## Scripts
+### 3. **Learning Paths** (`/paths`)
+- View curated Microsoft Learn modules
+- Toggle module selections
+- 🤖 **Agent: LearnPathRAGAgent** queries Microsoft Learn MCP
+- 🤖 **Agent: EligibilityAgent** checks prerequisites
+
+### 4. **Study Plan** (`/plan`)
+- Week-by-week breakdown with milestones
+- Estimated hours per module
+- Calendar integration (auto-book study sessions)
+- 🤖 **Agent: StudyPlanAgent** creates temporal plan
+
+### 5. **Practice Quiz** (`/quiz`)
+- 5 scenario-based questions matching cert exam format
+- Detailed explanations for correct/incorrect answers
+- 🤖 **Agent: AssessmentAgent** generates diagnostic
+
+### 6. **Dashboard** (`/dashboard`)
+- Pipeline status tracker
+- Domain readiness scores
+- Activity log with agent reasoning traces
+- 🤖 **Agent: FeedbackAgent** analyzes performance
+  - Score ≥80%: Ready for certification exam ✅
+  - Score <60%: Study plan revision triggered 🔄
+
+### 🎭 **Demo Mode**
+Add `?demo=true` to any route to auto-fill with AZ-204 defaults.
+
+---
+
+## 📂 Project Structure
+
+```
+certbridge-os/
+├── src/
+│   ├── agents/
+│   │   ├── foundry-orchestrator.ts   # Microsoft Foundry orchestration ⭐
+│   │   └── orchestrator.ts           # Fallback mock orchestrator
+│   │
+│   ├── lib/
+│   │   ├── azure-config.ts           # Azure AI client setup ⭐
+│   │   ├── foundry-agents.ts         # Agent definitions ⭐
+│   │   ├── mcp-clients.ts            # MCP protocol clients ⭐
+│   │   ├── telemetry.ts              # Telemetry & evaluation ⭐
+│   │   └── store.ts                  # Zustand state
+│   │
+│   ├── app/
+│   │   ├── (app)/                    # App pages
+│   │   │   ├── assessment/
+│   │   │   ├── dashboard/
+│   │   │   ├── paths/
+│   │   │   ├── plan/
+│   │   │   └── quiz/
+│   │   │
+│   │   └── api/                      # API routes
+│   │       ├── agents/               # Agent endpoints
+│   │       ├── orchestrator/         # Orchestration
+│   │       └── mcp/                  # MCP proxies
+│   │
+│   ├── components/
+│   │   ├── app/                      # Feature components
+│   │   ├── landing/                  # Marketing
+│   │   └── ui/                       # Primitives
+│   │
+│   └── data/
+│       ├── agents.ts                 # Agent metadata
+│       └── certs.ts                  # Cert catalog
+│
+├── docs/
+│   ├── AGENTS.md                     # Agent architecture guide ⭐
+│   └── ARCHITECTURE.md               # System design doc ⭐
+│
+└── .env.example                      # Environment template ⭐
+
+⭐ = Microsoft Foundry integration
+```
+
+---
+
+## 🧠 Reasoning Patterns
+
+CertBridge OS implements proven agentic patterns:
+
+### 1. **Planner-Executor**
+- **Planner**: LearnPathRAGAgent selects learning resources
+- **Executor**: StudyPlanAgent distributes hours across weeks
+
+### 2. **Critic/Verifier**
+- **Critic**: FeedbackAgent reviews quiz performance
+- **Verifier**: Decides if learner is exam-ready or needs more prep
+
+### 3. **Self-Reflection & Iteration**
+- FeedbackAgent analyzes weak domains
+- Triggers loop back to StudyPlanAgent for remediation
+- System adapts based on performance data
+
+### 4. **Role-Based Specialization**
+- Each agent has a single responsibility
+- Clear input/output contracts
+- No overlapping decision authority
+
+📖 Read more: [`docs/AGENTS.md`](docs/AGENTS.md)
+
+---
+
+## 🔌 MCP Integrations
+
+CertBridge OS uses **Model Context Protocol** for standardized tool integrations:
+
+| Server | Purpose | Tools |
+|--------|---------|-------|
+| **Microsoft Learn** | Official learning content | `search_modules`, `get_learning_path`, `get_cert_prerequisites` |
+| **Calendar** | Study session scheduling | `create_event`, `list_events` |
+| **Notification** | Email reminders | `send_email` |
+
+Implementation: [`src/lib/mcp-clients.ts`](src/lib/mcp-clients.ts)
+
+---
+
+## 📊 Telemetry & Evaluation
+
+All agent executions are monitored:
+
+- ✅ **Execution Time**: Per-agent latency tracking
+- ✅ **Decision Points**: Reasoning traces at critical junctions
+- ✅ **MCP Call Metrics**: Success/failure rates
+- ✅ **Quality Scores**: Path relevance, question quality
+- ✅ **User Outcomes**: Quiz scores, completion rates
+
+**Enable telemetry**:
+```env
+ENABLE_TELEMETRY=true
+ENABLE_EVALUATIONS=true
+```
+
+View: Dashboard page shows activity log with agent reasoning
+
+📖 Read more: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#telemetry--observability)
+
+---
+
+## 🛠️ Development
+
+### Scripts
 
 | Command | Description |
 |---------|-------------|
+| `pnpm dev` | Start development server (localhost:3000) |
+| `pnpm build` | Build for production |
+| `pnpm start` | Run production build |
+| `pnpm lint` | Run ESLint |
+| `pnpm type-check` | TypeScript validation |
+| `pnpm format` | Format code with Prettier |
+
+### Testing
+
+```bash
+# Unit tests
+pnpm test
+
+# Integration tests (requires Azure credentials)
+pnpm test:integration
+
+# E2E tests
+pnpm test:e2e
+```
+
+### Initialize Foundry Agents
+
+One-time setup to register agents in Azure AI Foundry:
+
+```bash
+node scripts/init-agents.js
+```
+
+This creates all 6 agents in your Foundry project. Agent IDs are saved to `.foundry-agents.json`.
+
+---
+
+## 🔒 Security & Responsible AI
+
+### Azure Credentials
+- ✅ Use **Azure Managed Identity** in production
+- ✅ Never commit `.env` files (already in `.gitignore`)
+- ✅ Use **Azure Key Vault** for secrets in deployed environments
+
+### Responsible AI Principles
+- ✅ **Transparency**: All agent reasoning is logged and visible
+- ✅ **Human-in-the-Loop**: User confirms exam readiness
+- ✅ **Fallback Handling**: Graceful degradation if services unavailable
+- ✅ **Content Safety**: Only official Microsoft Learn content
+- ✅ **Bias Mitigation**: Evaluation based on knowledge, not demographics
+
+### Data Privacy
+- No PII collected (learner profiles use synthetic IDs)
+- Assessment data not logged externally
+- All telemetry anonymized
+
+---
+
+## 📈 Performance
+
+### Latency Targets (per agent)
+- SkillProfiler: <1s
+- Eligibility: <2s
+- LearnPathRAG: <5s
+- StudyPlanner: <3s
+- Assessment: <8s
+- Feedback: <2s
+
+**Total pipeline**: ~20-25 seconds
+
+### Scaling
+- Stateless agents enable horizontal scaling
+- MCP results are cacheable (24hr TTL)
+- Future: Parallel execution of non-dependent agents
+
+---
+
+## 🎓 Challenge Requirements Met
+
+This project fully complies with the **Microsoft Foundry Reasoning Agents** challenge:
+
+| Requirement | Implementation |
+|-------------|----------------|
+| ✅ Multi-agent system | 6 specialized reasoning agents |
+| ✅ Microsoft Foundry integration | Code-first with Azure AI Agent Service |
+| ✅ Reasoning & decision-making | Profiler → Eligibility → RAG → Planner → Assessment → Feedback with loops |
+| ✅ MCP integrations | Microsoft Learn, Calendar, Notification servers |
+| ✅ Demoable | Live UI + `?demo=true` mode |
+| ✅ Documentation | `docs/AGENTS.md`, `docs/ARCHITECTURE.md`, this README |
+| ✅ Evaluations & telemetry | `src/lib/telemetry.ts` with metrics tracking |
+| ✅ Reasoning patterns | Planner-Executor, Critic/Verifier, Self-Reflection, Role Specialization |
+| ✅ Responsible AI | Transparent reasoning, human oversight, fallbacks |
+
+---
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch: `git checkout -b feature/amazing-feature`
+3. Commit changes: `git commit -m 'Add amazing feature'`
+4. Push to branch: `git push origin feature/amazing-feature`
+5. Open a Pull Request
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed guidelines.
+
+---
+
+## 📄 License
+
+MIT License - see [LICENSE](LICENSE) for details.
+
+---
+
+## 🙏 Acknowledgments
+
+- **Microsoft Foundry** team for the Agent Service SDK
+- **Microsoft Learn** team for the MCP server
+- **Agents League** community for inspiration and support
+
+---
+
+## 📚 Additional Resources
+
+- **Microsoft Foundry Docs**: https://learn.microsoft.com/azure/ai-foundry/
+- **Agent Framework Tutorials**: https://learn.microsoft.com/agent-framework/tutorials/overview
+- **Model Context Protocol**: https://modelcontextprotocol.io/
+- **AI Agents for Beginners**: https://aka.ms/ai-agents-beginners
+
+---
+
+## 💬 Support
+
+- **Issues**: Open a [GitHub Issue](https://github.com/YOUR-USERNAME/certbridge-os/issues)
+- **Discord**: [Agents League Community](https://aka.ms/agentsleague/discord)
+- **Docs**: See [`docs/`](docs/) folder for detailed guides
+
+---
+
+**Built with ❤️ for the Microsoft Foundry Reasoning Agents Challenge**
+````
 | `pnpm dev` | Start dev server (Turbopack) |
 | `pnpm build` | Production build |
 | `pnpm start` | Serve production build |

@@ -1,5 +1,6 @@
 export { Button, buttonVariants, type ButtonProps } from "./Button";
 export { GlassCard } from "./GlassCard";
+export { GlassCursor } from "./GlassCursor";
 export { Badge } from "./Badge";
 export { ProgressBar } from "./ProgressBar";
 export { Input, type InputProps } from "./Input";
